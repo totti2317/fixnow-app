@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixNow – Riparazioni AI</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Popup Privacy -->
+    <div id="privacy-popup" class="popup">
+        <h2>Privacy Policy 🔒</h2>
+        <p>Usiamo le foto solo per generare guide di riparazione. Nessun dato viene condiviso esternamente. <br>Accettando, acconsenti al trattamento dei dati per la funzionalità dell'app.</p>
+        <button id="close-privacy">Accetto 👍</button>
+    </div>
+
+    <!-- Home Screen -->
+    <div id="home-screen" class="screen">
+        <header>
+            <h1>FixNow 🛠️</h1>
+            <div id="profile-icon">👤</div>
+        </header>
+        <main>
+            <h2>Cosa vuoi riparare oggi?</h2>
+            <button id="start-scan">📷 Scatta o Carica Foto</button>
+            <div class="quick-suggestions">
+                <button>Sedia</button>
+                <button>Telefono</button>
+                <button>Lavatrice</button>
+                <button>Altro</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scan Screen -->
+    <div id="scan-screen" class="screen">
+        <h2 id="scan-status">Analizzando il tuo oggetto… 🔍</h2>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="screen">
+        <h2 id="object-name">Oggetto 🛠️</h2>
+        <ol id="repair-steps"></ol>
+        <button id="repair-again">Ripara un altro oggetto 🔄</button>
+        <button id="home-btn">🏠 Home</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #e0f7fa;
+    color: #004d40;
+}
+
+.screen { display: none; padding: 20px; }
+.screen.active { display: block; animation: fadeIn 0.5s ease-in; }
+
+header { display: flex; justify-content: space-between; align-items: center; }
+
+button {
+    padding: 10px 20px;
+    margin: 5px;
+    border: none;
+    border-radius: 10px;
+    background: #26c6da;
+    color: white;
+    font-size: 1em;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+button:hover { transform: scale(1.05); }
+
+.popup {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    z-index: 10;
+}
+.popup.hidden { display: none; }
+
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+const homeScreen = document.getElementById('home-screen');
+const scanScreen = document.getElementById('scan-screen');
+const resultScreen = document.getElementById('result-screen');
+
+const startScanBtn = document.getElementById('start-scan');
+const quickSuggestionBtns = document.querySelectorAll('.quick-suggestions button');
+
+const scanStatus = document.getElementById('scan-status');
+const objectName = document.getElementById('object-name');
+const repairSteps = document.getElementById('repair-steps');
+
+const repairAgainBtn = document.getElementById('repair-again');
+const homeBtn = document.getElementById('home-btn');
+
+const privacyPopup = document.getElementById('privacy-popup');
+const closePrivacy = document.getElementById('close-privacy');
+
+closePrivacy.addEventListener('click', () => {
+    privacyPopup.classList.add('hidden');
+    homeScreen.classList.add('active');
+});
+
+function showScreen(screen) {
+    homeScreen.classList.remove('active');
+    scanScreen.classList.remove('active');
+    resultScreen.classList.remove('active');
+    screen.classList.add('active');
+}
+
+function simulateScan(object) {
+    showScreen(scanScreen);
+    scanStatus.textContent = `Analisi in corso per ${object} 🔍...`;
+
+    setTimeout(() => {
+        scanStatus.textContent = `Oggetto rilevato: ${object} ✅`;
+    }, 2000);
+
+    setTimeout(() => {
+        generateRepairPlan(object);
+        showScreen(resultScreen);
+    }, 4000);
+}
+
+function generateRepairPlan(object) {
+    objectName.textContent = `${object} 🛠️`;
+    repairSteps.innerHTML = '';
+
+    let steps = [
+        `Controlla i collegamenti ⚡`,
+        `Pulire le parti interne 🧽`,
+        `Sostituire componenti difettosi 🔩`,
+        `Testare il funzionamento ✅`,
+        `Smaltire correttamente i pezzi ♻️`
+    ];
+
+    steps.forEach(step => {
+        let li = document.createElement('li');
+        li.textContent = step;
+        repairSteps.appendChild(li);
+    });
+}
+
+startScanBtn.addEventListener('click', () => simulateScan('Dispositivo sconosciuto'));
+
+quickSuggestionBtns.forEach(btn => {
+    btn.addEventListener('click', () => simulateScan(btn.textContent));
+});
+
+repairAgainBtn.addEventListener('click', () => showScreen(homeScreen));
+homeBtn.addEventListener('click', () => showScreen(homeScreen));
